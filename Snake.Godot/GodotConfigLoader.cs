@@ -12,15 +12,9 @@ public static class GodotConfigLoader
 		using var file = FileAccess.Open(
 			path,
 			FileAccess.ModeFlags.Read
-		);
-
-		if (file is null)
-		{
-			throw new InvalidOperationException(
+		) ?? throw new InvalidOperationException(
 				$"无法读取配置：{path}，错误：{FileAccess.GetOpenError()}"
 			);
-		}
-
 		string json = file.GetAsText();
 
 		GameConfig config =
