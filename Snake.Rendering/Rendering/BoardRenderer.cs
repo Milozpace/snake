@@ -9,27 +9,25 @@ using Snake.Views;
 
 public class BoardRenderer(GameConfig config, SkinConfig skinConfig)
 {
-    private readonly GameConfig _config = config;
-    private readonly SkinConfig _skinConfig= skinConfig;
+    private readonly (int X, int Y)[] _boundaryCells =
+    [.. (
+        from y in Enumerable.Range(0, config.MapHeight - 1)
+        from x in Enumerable.Range(0, config.MapWidth - 1)
+        where (
+            x == 0 ||
+            y == 0 ||
+            x == config.MapWidth - 1 ||
+            y == config.MapHeight - 1
+        )
+        select (X:x, Y:y)
+    )];
 
 
     public void DrawMap(CanvasPainter canvas)
     {
-        for (int y = 0; y < _config.MapHeight; y++)
+        foreach (var (x, y) in _boundaryCells)
         {
-            for (int x = 0; x < _config.MapWidth; x++)
-            {
-                if (x == 0 ||
-                    y == 0 ||
-                    x == _config.MapWidth - 1 ||
-                    y == _config.MapHeight - 1)
-                {
-                    canvas.DrawMapCell(
-                        x,
-                        y,
-                        ConsoleColor.DarkGray);
-                }
-            }
+            canvas.DrawMapCell(x, y, ConsoleColor.DarkGray);
         }
     }
 
@@ -65,8 +63,8 @@ public class BoardRenderer(GameConfig config, SkinConfig skinConfig)
 
         SnakeSkin skin = player.Id switch
         {
-            1 => _skinConfig.Player1,
-            2 => _skinConfig.Player2,
+            1 => skinConfig.Player1,
+            2 => skinConfig.Player2,
             _ => throw new ArgumentOutOfRangeException(
                 nameof(player.Id))
         };

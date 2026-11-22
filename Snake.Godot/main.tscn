@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://bwodksy64ikjo" path="res://GameController.cs" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://ccmhg084aqxg7" path="res://Ui_Processor.cs" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://8uhuxkb4qa2m" path="res://UI_Phase_Controllor.gd" id="2_h2yge"]
+[ext_resource type="Script" uid="uid://ww5nk3lbccxi" path="res://arena.gd" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://cgi4yiye75oo1" path="res://world.gd" id="4_lquwl"]
+[ext_resource type="Material" uid="uid://qhg4up374yki" path="res://Assets/arena_wall.tres" id="6_7mycd"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_03qjk"]
 bg_color = Color(0, 0, 0, 0.6666667)
@@ -11,10 +14,57 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="Main" type="Node" unique_id=1096013069]
-script = ExtResource("1_ig7tw")
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_d1j74"]
 
-[node name="UI" type="Control" parent="." unique_id=94613557 node_paths=PackedStringArray("menu", "playing", "results", "controller")]
+[sub_resource type="Sky" id="Sky_hqvc6"]
+sky_material = SubResource("ProceduralSkyMaterial_d1j74")
+
+[sub_resource type="Environment" id="Environment_03qjk"]
+background_mode = 2
+sky = SubResource("Sky_hqvc6")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jls2g"]
+albedo_color = Color(0.65882355, 0.8509804, 0.49803922, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_d1j74"]
+material = SubResource("StandardMaterial3D_jls2g")
+size = Vector3(60, 0.4, 30)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sdt5o"]
+albedo_color = Color(0.6117647, 0.41960785, 0.24705882, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jls2g"]
+material = SubResource("StandardMaterial3D_sdt5o")
+size = Vector3(55, 1, 25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tbppv"]
+albedo_color = Color(0.6117647, 0.8117647, 0.45490196, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_03qjk"]
+size = Vector3(40, 0.2, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hqvc6"]
+material = ExtResource("6_7mycd")
+size = Vector3(1, 5, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lquwl"]
+material = ExtResource("6_7mycd")
+size = Vector3(1, 5, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7mycd"]
+material = ExtResource("6_7mycd")
+size = Vector3(40, 5, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_272bh"]
+size = Vector3(40, 5, 1)
+
+[node name="Main" type="Node" unique_id=1096013069 node_paths=PackedStringArray("_world")]
+script = ExtResource("1_ig7tw")
+_world = NodePath("World")
+
+[node name="UI" type="Control" parent="." unique_id=94613557 node_paths=PackedStringArray("menu", "playing", "results")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,7 +75,6 @@ script = ExtResource("2_h2yge")
 menu = NodePath("Menu")
 playing = NodePath("Playing")
 results = NodePath("Results")
-controller = NodePath("..")
 
 [node name="UI_ButtonPressed" type="Node" parent="UI" unique_id=461149181 node_paths=PackedStringArray("_gameController")]
 script = ExtResource("2_0xm2m")
@@ -102,7 +151,6 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="GameInfo" type="Label" parent="UI/Playing" unique_id=848899119]
-visible = false
 layout_mode = 0
 offset_left = 37.0
 offset_top = 22.0
@@ -164,6 +212,63 @@ theme_override_font_sizes/font_size = 41
 theme_override_styles/normal = SubResource("StyleBoxFlat_03qjk")
 text = "退出游戏"
 
+[node name="World" type="Node3D" parent="." unique_id=663936798 node_paths=PackedStringArray("_arena")]
+script = ExtResource("4_lquwl")
+_arena = NodePath("Arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World" unique_id=1560075310]
+environment = SubResource("Environment_03qjk")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="World" unique_id=1056033025]
+transform = Transform3D(1, 0, 0, 0, 0.5735764, 0.819152, 0, -0.819152, 0.5735764, 0, 11.597342, 0)
+shadow_enabled = true
+
+[node name="IslandBase" type="Node3D" parent="World" unique_id=1245878993]
+
+[node name="IslandTop" type="MeshInstance3D" parent="World/IslandBase" unique_id=753884529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, -0.4, 9.5)
+mesh = SubResource("BoxMesh_d1j74")
+
+[node name="IslandBase" type="MeshInstance3D" parent="World/IslandBase" unique_id=1577563944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, -1.1, 9.5)
+mesh = SubResource("BoxMesh_jls2g")
+
+[node name="Arena" type="Node3D" parent="World" unique_id=1287584247 node_paths=PackedStringArray("_floor", "_left_wall", "_right_wall", "_near_wall", "_far_wall")]
+script = ExtResource("4_1bvp3")
+_floor = NodePath("Floor")
+_left_wall = NodePath("LeftWall")
+_right_wall = NodePath("RightWall")
+_near_wall = NodePath("NearWall")
+_far_wall = NodePath("FarWall")
+
+[node name="Floor" type="MeshInstance3D" parent="World/Arena" unique_id=153150148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, -0.1, 9.5)
+material_overlay = SubResource("StandardMaterial3D_tbppv")
+mesh = SubResource("BoxMesh_03qjk")
+
+[node name="LeftWall" type="MeshInstance3D" parent="World/Arena" unique_id=1519924210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 9.5)
+mesh = SubResource("BoxMesh_hqvc6")
+
+[node name="RightWall" type="MeshInstance3D" parent="World/Arena" unique_id=2109601763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 2.5, 9.5)
+mesh = SubResource("BoxMesh_lquwl")
+
+[node name="NearWall" type="MeshInstance3D" parent="World/Arena" unique_id=1950059671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 2.5, 0)
+mesh = SubResource("BoxMesh_7mycd")
+
+[node name="FarWall" type="MeshInstance3D" parent="World/Arena" unique_id=1422046779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 2.5, 19)
+material_override = ExtResource("6_7mycd")
+mesh = SubResource("BoxMesh_272bh")
+
+[node name="TopDownCamera" type="Camera3D" parent="." unique_id=1436184665]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.8660254, 0, -0.8660254, 0.5, 20, 15.954524, 18.121473)
+projection = 1
+size = 24.055
+
+[connection signal="PhaseChange" from="." to="UI" method="_on_main_phase_change"]
 [connection signal="pressed" from="UI/Menu/Margin/MenuVBox/ButtonVBox/SingleButton" to="UI/UI_ButtonPressed" method="OnSingleButtonPressed"]
 [connection signal="pressed" from="UI/Menu/Margin/MenuVBox/ButtonVBox/VersusButton" to="UI/UI_ButtonPressed" method="OnVersusButtonPressed"]
 [connection signal="pressed" from="UI/Results/Margin/MenuVBox/ButtonVBox/ReplayButton" to="UI/UI_ButtonPressed" method="OnReplayButtonPressed"]

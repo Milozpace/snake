@@ -11,13 +11,12 @@ namespace Snake.Godot;
 
 public partial class GameController : Node
 {
+	[Export] private Node3D _world = null!;
 
 	private GameConfig? _config;
 	private Game? _game;
 
-
-	[Signal]
-	public delegate void PhaseChangeEventHandler(string phase);
+	[Signal] public delegate void PhaseChangeEventHandler(string phase);
 
 	//游戏结束需要主动通知ui
 	private readonly ReactiveProperty<AppPhase> _phase = new(AppPhase.Menu);
@@ -47,8 +46,22 @@ public partial class GameController : Node
 			return;
 		}
 
+		//创建arena场景
+		_world.Call("configure_world", _config.MapWidth, _config.MapHeight);
 	}
 
+	// 创建对局
+	public void StartGame(GameMode mode)
+	{
+		if (_phase.Value != AppPhase.Menu || _config is null)
+			return;
+
+		_game = new Game(_config, mode);
+
+		ChangePhase(AppPhase.InGame);
+	}
+
+	//推进运行
 	public override void _PhysicsProcess(double delta) //现在的写法有挺大的问题但暂且不管……
 	{
 		if (_phase.Value != AppPhase.InGame || _game is null)
@@ -67,18 +80,8 @@ public partial class GameController : Node
 		}
 	}
 
-	// 1.根据按钮模式创建一局游戏
-	public void StartGame(GameMode mode)
-	{
-		if (_phase.Value != AppPhase.Menu || _config is null)
-			return;
 
-		_game = new Game(_config, mode);
-
-		ChangePhase(AppPhase.InGame);
-	}
-
-	//2.ui交互接口：退出、
+	//2.ui交互接口
 	public void ExitGame()
 	{
 		GetTree().Quit();
